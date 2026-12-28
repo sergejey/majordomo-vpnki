@@ -20,41 +20,41 @@
   [#if TAB=""#]
 
   <div class="alert alert-info">
-   Пожалуйста, ознакомьтесь с описанием сервиса и правилами использования на веб-сайте
+   <#LANG_VPNKI_INTRO#>
    <a href="http://vpnki.ru" target="blank">VPNKI.RU</a>
   </div>
 
   <div id="api_control">
-   <h2>VPN Control</h2>
-   <div class="panel">Установка VPN-соединения по заданным <a href="?tab=settings">настройкам</a>.</div>
-   <a href="?mode=connect" class="btn btn-default btn-primary">Connect</a>
-   <a href="?mode=disconnect" class="btn btn-default">Disconnect</a>
+   <h2><#LANG_VPNKI_VPN_CONTROL#></h2>
+   <div class="panel"><#LANG_VPNKI_VPN_CONTROL_DESC#></div>
+   <a href="?mode=connect" class="btn btn-default btn-primary"><#LANG_VPNKI_CONNECT#></a>
+   <a href="?mode=disconnect" class="btn btn-default"><#LANG_VPNKI_DISCONNECT#></a>
   </div>
 
   &nbsp;
   <div id="api_control">
-   <h2>Quick Help</h2>
-   <div class="panel">Организация быстрого доступа к системе.</div>
+   <h2><#LANG_VPNKI_QUICK_HELP#></h2>
+   <div class="panel"><#LANG_VPNKI_QUICK_HELP_DESC#></div>
    [#if LATEST_HTTP_ADDRESS!=""#]
-   <div class="alert alert-info">Пожалуйста, имейте в виду, что публикация доступа к системе может занять несколько минут.</div>
+   <div class="alert alert-info"><#LANG_VPNKI_QUICK_HELP_NOTICE#></div>
    <div>
-    System URL: <a href="http://[#LATEST_HTTP_ADDRESS#]:[#LATEST_HTTP_PORT#]" target="_blank">[#LATEST_HTTP_ADDRESS#]:[#LATEST_HTTP_PORT#]</a>
+    <#LANG_VPNKI_SYSTEM_URL#> <a href="http://[#LATEST_HTTP_ADDRESS#]:[#LATEST_HTTP_PORT#]" target="_blank">[#LATEST_HTTP_ADDRESS#]:[#LATEST_HTTP_PORT#]</a>
    </div>
    [#endif#]
 
    [#if LATEST_SSH_ADDRESS!=""#]
    <div>
-    System SSH: [#LATEST_SSH_ADDRESS#]:[#LATEST_SSH_PORT#]
+    <#LANG_VPNKI_SYSTEM_SSH#> [#LATEST_SSH_ADDRESS#]:[#LATEST_SSH_PORT#]
    </div>
    [#endif#]
 
    <form class="form" method="post" action="?">
     <div class="form-group">
-     <label for="api_token">Токен:</label>
+     <label for="api_token"><#LANG_VPNKI_TOKEN#></label>
      <input type="text" id="api_token" name="api_token" value="[#API_TOKEN#]" class="form-control">
     </div>
     <div class="form-group">
-     <label for="api_port">Внутренний порт:</label>
+     <label for="api_port"><#LANG_VPNKI_INTERNAL_PORT#></label>
      <select name="api_port" id="api_port" class="form-control">
       <option value="22"[#if API_PORT="22"#] selected[#endif#]>22 (SSH)</option>
       <option value="80"[#if API_PORT="80"#] selected[#endif#]>80 (HTTP)</option>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="form-group">
-     <label for="api_type">Тип соединения:</label>
+     <label for="api_type"><#LANG_VPNKI_CONNECTION_TYPE#></label>
      <select name="api_type" id="api_type" class="form-control">
       <option value="pptp"[#if API_TYPE="pptp"#] selected[#endif#]>PPTP</option>
       <option value="openvpn"[#if API_TYPE="openvpn"#] selected[#endif#]>OpenVPN</option>
@@ -71,8 +71,8 @@
     </div>
 
     <div class="form-group">
-     <input type="submit" class="btn btn-default btn-primary" value="Connect">
-     <a href="?mode=qh_disconnect" class="btn btn-default">Disconnect</a>
+     <input type="submit" class="btn btn-default btn-primary" value="<#LANG_VPNKI_CONNECT#>">
+     <a href="?mode=qh_disconnect" class="btn btn-default"><#LANG_VPNKI_DISCONNECT#></a>
     </div>
     <input type="hidden" name="mode" value="qh_connect">
    </form>
@@ -90,7 +90,7 @@
     <fieldset>
      <div class="form-group">
       <label class="control-label"[#if ERR_API_URL#] style="color:red;font-weight:bold"[#endif#]>
-       VPN Server:
+       <#LANG_VPNKI_VPN_SERVER#>
        (*)
       </label>
       <div class="controls">
@@ -114,7 +114,7 @@
      </div>
      <div class="form-group">
       <label class="control-label">
-       VPN <#LANG_TYPE#>:
+       <#LANG_VPNKI_VPN_TYPE#>
       </label>
       <div class="controls">
        <input type="radio" name="api_type" value="pptp"[#if API_TYPE!="openvpn"#] checked[#endif#]> PPTP
@@ -137,17 +137,17 @@
    <table class="table">
     <thead>
     <tr>
-     <th>VPN type</th>
-     <th>Package version</th>
+     <th><#LANG_VPNKI_VPN_TYPE_LABEL#></th>
+     <th><#LANG_VPNKI_PACKAGE_VERSION#></th>
     </tr>
     </thead>
     <tr>
      <td><b>PPTP</b></td>
-     <td>[#if PPTP_INSTALLED!=""#]<font color="green">[#PPTP_INSTALLED#]</font>[#else#]<a href="?tab=<#TAB#>&mode=install_pptp" class="btn btn-default">Install</a>[#endif#]</td>
+     <td>[#if PPTP_INSTALLED!=""#]<font color="green">[#PPTP_INSTALLED#]</font>[#else#]<a href="?tab=<#TAB#>&mode=install_pptp" class="btn btn-default"><#LANG_VPNKI_INSTALL#></a>[#endif#]</td>
     </tr>
     <tr>
      <td><b>OpenVPN</b></td>
-     <td>[#if OPENVPN_INSTALLED!=""#]<font color="green">[#OPENVPN_INSTALLED#]</font>[#else#]<a href="?tab=<#TAB#>&mode=install_openvpn" class="btn btn-default">Install</a>[#endif#]</td>
+     <td>[#if OPENVPN_INSTALLED!=""#]<font color="green">[#OPENVPN_INSTALLED#]</font>[#else#]<a href="?tab=<#TAB#>&mode=install_openvpn" class="btn btn-default"><#LANG_VPNKI_INSTALL#></a>[#endif#]</td>
     </tr>
    </table>
 
@@ -158,7 +158,7 @@
  </div>
  <div class="col-md-6">
   <ul class="nav nav-tabs">
-   <li class="active"><a href="#">Network Status</a></li>
+   <li class="active"><a href="#"><#LANG_VPNKI_NETWORK_STATUS#></a></li>
   </ul>
   &nbsp;
   <div id="api_status">
