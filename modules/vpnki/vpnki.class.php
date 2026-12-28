@@ -26,6 +26,46 @@ class vpnki extends module
     }
 
     /**
+     * Load the module dictionary on demand for API/cron contexts.
+     *
+     * @access private
+     */
+    private function loadLanguage()
+    {
+        static $loaded = false;
+        if ($loaded) {
+            return;
+        }
+        $loaded = true;
+        if (!defined('ROOT')) {
+            return;
+        }
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang == 'ua') {
+            $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/' . $this->name . '_';
+        if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+            include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+            include_once($prefix . 'default.php');
+        }
+    }
+
+    /**
+     * Localized module text with English fallback.
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        $this->loadLanguage();
+        $name = 'LANG_' . $key;
+        return defined($name) ? constant($name) : $default;
+    }
+
+    /**
      * saveParams
      *
      * Saving module parameters
@@ -189,7 +229,7 @@ class vpnki extends module
 
         if ($this->mode == 'connect_saved') {
             $this->connect(1);
-            $out['OK_MSG']='Connecting...';
+            $out['OK_MSG']=$this->t('VPNKI_MSG_CONNECTING', 'Connecting...');
         }
 
         if ($this->view_mode == 'update_settings') {
@@ -214,13 +254,13 @@ class vpnki extends module
     function install_pptp(&$out)
     {
         safe_exec('apt-get update && apt-get -y install pptp-linux');
-        $out['OK_MSG'] = 'PPTP installation command added to queue, please wait about 5 minutes.';
+        $out['OK_MSG'] = $this->t('VPNKI_MSG_PPTP_QUEUED', 'PPTP installation command added to queue, please wait about 5 minutes.');
     }
 
     function install_openvpn(&$out)
     {
         safe_exec('apt-get update && apt-get -y install openvpn');
-        $out['OK_MSG'] = 'OpenVPN installation command added to queue, please wait about 5 minutes.';
+        $out['OK_MSG'] = $this->t('VPNKI_MSG_OPENVPN_QUEUED', 'OpenVPN installation command added to queue, please wait about 5 minutes.');
     }
 
     /**
@@ -239,7 +279,7 @@ class vpnki extends module
                 $data = implode("\n", $ret);
                 $data = preg_replace("/(\d+\.\d+\.\d+\.\d+)/uis", '<b>$1</b>', $data);
                 $data = str_replace("ppp0", '<b style="color:red">ppp0</b>', $data);
-                echo "<pre>System time: " . date('Y-m-d H:i:s') . "\n\n" . $data . "</pre>";
+                echo "<pre>" . sprintf($this->t('VPNKI_LOG_SYSTEM_TIME', 'System time: %s'), date('Y-m-d H:i:s')) . "\n\n" . $data . "</pre>";
             }
             if ($op == 'connect') {
                 $this->connect();
@@ -288,7 +328,7 @@ class vpnki extends module
     {
         $api_token = $this->config['API_TOKEN'];
         if (!$api_token) {
-            DebMes("API Token is not set",'vpnki');
+            DebMes($this->t('VPNKI_LOG_API_TOKEN_NOT_SET', 'API Token is not set'), 'vpnki');
             return;
         }
         //$this->qh_disconnect($out);
@@ -305,7 +345,7 @@ class vpnki extends module
         $data = json_decode($reply, true);
         DebMes($url . "\n" . $reply, 'vpnki');
         if ($data['status'] != 'not active' && $data['status']!='active') {
-            $out['ERR_MSG'] = 'Incorrect token status: ' . $data['token'].' - '.$data['status'];
+            $out['ERR_MSG'] = sprintf($this->t('VPNKI_ERR_TOKEN_STATUS', 'Incorrect token status: %s - %s'), $data['token'], $data['status']);
             return;
         }
 
@@ -416,7 +456,7 @@ class vpnki extends module
             $type = $this->config['API_TYPE'];
         }
 
-        DebMes("Trying to connect with: ".json_encode($this->config),'vpnki');
+        DebMes(sprintf($this->t('VPNKI_LOG_TRYING_CONNECT', 'Trying to connect with: %s'), json_encode($this->config)), 'vpnki');
 
         if (!$server) {
             $server = 'vpnki.ru';
@@ -439,8 +479,9 @@ class vpnki extends module
         } elseif ($type=='openvpn') {
             //$url="https://vpnki.ru/index.php?option=com_api&format=raw&app=webservices&resource=ovpn&action=add&key=$key";
             if ($token=='') {
-                DebMes("Token is not set",'vpnki');
-                dprint("Token is not set");
+                $message = $this->t('VPNKI_LOG_TOKEN_NOT_SET', 'Token is not set');
+                DebMes($message, 'vpnki');
+                dprint($message);
                 return false;
             }
             $url="https://vpnki.ru/index.php?option=com_api&format=raw&app=webservices&resource=token&key=partner&token=$token&action=ovpn";
@@ -452,10 +493,11 @@ class vpnki extends module
             if (is_object($object)) {
                 $file_content=$object->file_content;
                 SaveFile($conf_path.'/vpnki.conf',$file_content.PHP_EOL);
-                DebMes("Conf file received: ".$conf_path.'/vpnki.conf','vpnki');
+                DebMes(sprintf($this->t('VPNKI_LOG_CONF_RECEIVED', 'Conf file received: %s'), $conf_path . '/vpnki.conf'), 'vpnki');
             } else {
-                dprint("cannot get openvpn data: ".$ovpn);
-                DebMes('Cannot get OpenVPN data: '.$ovpn,'vpnki');
+                $message = sprintf($this->t('VPNKI_LOG_CANNOT_GET_OPENVPN', 'Cannot get OpenVPN data: %s'), $ovpn);
+                dprint($message);
+                DebMes($message, 'vpnki');
                 return false;
             }
 
@@ -464,7 +506,7 @@ $username
 $password
 TEXT;
             SaveFile($conf_path.'/vpnki_login',$text.PHP_EOL);
-            DebMes('Login saved to: '.$conf_path.'/vpnki_login','vpnki');
+            DebMes(sprintf($this->t('VPNKI_LOG_LOGIN_SAVED', 'Login saved to: %s'), $conf_path . '/vpnki_login'), 'vpnki');
 
             $text = <<<TEXT
 auth-user-pass $conf_path/vpnki_login
@@ -483,7 +525,7 @@ TEXT;
             $str = lreplace($oldMessage, $text, $str);
             SaveFile($conf_path.'/vpnki.conf',$str);
 
-            DebMes('Conf file updated: '.$conf_path.'/vpnki.conf','vpnki');
+            DebMes(sprintf($this->t('VPNKI_LOG_CONF_UPDATED', 'Conf file updated: %s'), $conf_path . '/vpnki.conf'), 'vpnki');
 
             $cmd = "sudo killall openvpn";
             debmes($cmd, 'vpnki');
